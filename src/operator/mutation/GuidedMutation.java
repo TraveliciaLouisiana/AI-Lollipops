@@ -6,6 +6,7 @@ import java.util.Random;
 import chromosome.*;
 import puzzle.Cell;
 import static puzzle.LollipopRules.DIRS; //arah tetangga: atas, bawah, kiri, kanan
+import static puzzle.LollipopRules.isInside; //cek posisi ada di dalam papan
 import static puzzle.LollipopRules.matchingPart; //bagian yang melengkapi lollipop di arah d
 /*
     GuidedMutation adalah mutasi yang memakai aturan permainan untuk memperbaiki cell yang melanggar.
@@ -104,7 +105,7 @@ public class GuidedMutation implements MutationOperator {
         for (int d = 0; d < DIRS.length; d++) { //cek keempat tetangga
             int r = row + DIRS[d][0]; //baris tetangga
             int c = col + DIRS[d][1]; //kolom tetangga
-            if (r < 0 || r >= grid.getSize() || c < 0 || c >= grid.getSize()) { //lewati jika di luar papan
+            if (!isInside(grid.getSize(), r, c)) { //lewati jika di luar papan
                 continue;
             }
 
