@@ -1,56 +1,49 @@
 package operator.crossover;
 
-import chromosome.BitStringChromosome;
-import chromosome.Chromosome;
-import chromosome.IndexListChromosome;
-import chromosome.Repair;
-import map.Grid;
+import chromosome.*;
 import java.util.Random;
 
-// one-point crossover: potong di satu titik acak, bagian depan dari parent a, sisanya dari parent b, terus di-repair
+/*
+    OnePointCrossover memotong papan di satu titik acak, lalu menukar bagian setelah titik potong antara kedua parent.
+    Papan dibaca seperti teks: dari kiri ke kanan, lalu dari baris atas ke bawah.
+
+    Contoh (3x3, titik potong = 4):
+    Parent A    Parent B        Anak A      Anak B
+    o - .       . . o           o - .       . . o
+    . . .       . . I      →    . . I       . . .
+    . - o       o - .           o - .       . - o
+    Anak A = 4 cell pertama dari A, sisanya dari B. Anak B = kebalikannya
+
+    Cell fixed selalu aman karena isinya sama di kedua parent.
+    Cell yang berdekatan biasanya tetap bersama, jadi hanya lollipop yang terkena garis potong yang bisa rusak.
+    Lollipop yang rusak tidak diperbaiki di sini, tapi ditangani oleh fitness, selection, dan mutation.
+*/
 public class OnePointCrossover implements CrossoverOperator {
 
     @Override
-    public Chromosome crossover(Chromosome a, Chromosome b, Grid grid, Random random) {
-        // kalau bit string: kromosomnya sepanjang numEmpty bit
-        if (a instanceof BitStringChromosome && b instanceof BitStringChromosome) {
-            int[] genesA = ((BitStringChromosome) a).getGenes();
-            int[] genesB = ((BitStringChromosome) b).getGenes();
-            int[] child = new int[grid.numEmpty];
+    public Chromosome[] crossover(Chromosome a, Chromosome b, Random random) {
+        GridChromosome gridA = (GridChromosome) a; //parent A, hanya dibaca
+        GridChromosome gridB = (GridChromosome) b; //parent B, hanya dibaca
 
-            // cari titik potong 0..numEmpty (0 = semuanya dari b, numEmpty = semuanya dari a)
-            int cut = random.nextInt(grid.numEmpty + 1);
+        //anak dimulai dari salinan parent, jadi parent aslinya tidak berubah
+        GridChromosome childA = gridA.copy();
+        GridChromosome childB = gridB.copy();
 
-            // salin bitnya: sebelum titik potong ambil dari a, dari titik potong ke belakang ambil dari b
-            for (int i = 0; i < child.length; i++) {
-                child[i] = (i < cut) ? genesA[i] : genesB[i];
+        int size = gridA.getSize(); //ukuran papan
+
+        //titik potong acak dari 1 s.d. (size*size - 1), jadi kedua parent menyumbang minimal 1 cell
+        int cut = 1 + random.nextInt(size * size - 1);
+
+        for (int row = 0; row < size; row++) { //loop setiap baris
+            for (int col = 0; col < size; col++) { //loop setiap kolom
+                //row * size + col = urutan cell. Cell sebelum titik potong tidak perlu diubah karena anak sudah salinan parent
+                if (row * size + col >= cut) { //cell ini ada setelah titik potong
+                    childA.setGene(row, col, gridB.getGene(row, col)); //anak A mengambil dari parent B
+                    childB.setGene(row, col, gridA.getGene(row, col)); //anak B mengambil dari parent A
+                }
             }
-
-            // jumlah bit 1-nya bisa jadi nggak pas p, jadi dibenerin dulu
-            child = Repair.repairBits(child, grid, random);
-            return BitStringChromosome.fromGenes(grid, child);
         }
 
-        // kalau index list: kromosomnya isi p indeks sel kosong yang udah urut
-        if (a instanceof IndexListChromosome && b instanceof IndexListChromosome) {
-            int[] genesA = a.decode();
-            int[] genesB = b.decode();
-            int[] child = new int[grid.p];
-
-            // cari titik potong 0..p
-            int cut = random.nextInt(grid.p + 1);
-
-            // salin indeksnya: sebelum titik potong ambil dari a, dari titik potong ke belakang ambil dari b
-            for (int i = 0; i < grid.p; i++) {
-                child[i] = (i < cut) ? genesA[i] : genesB[i];
-            }
-
-            // hasil gabungannya bisa ada indeks dobel, jadi dibenerin biar tetap p indeks yang beda-beda
-            child = Repair.repairIndices(child, grid, random);
-            return IndexListChromosome.fromGenes(grid, child);
-        }
-
-        // dua parent-nya wajib pakai representasi yang sama, kalau nggak ya error
-        throw new IllegalArgumentException("crossover harus menggunakan representasi kromosom yang sama");
+        return new Chromosome[]{childA, childB}; //kembalikan kedua anak
     }
 }
