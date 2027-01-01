@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import chromosome.*;
-import operator.Cell;
+import puzzle.Cell;
+import static puzzle.LollipopRules.DIRS; //arah tetangga: atas, bawah, kiri, kanan
+import static puzzle.LollipopRules.matchingPart; //bagian yang melengkapi lollipop di arah d
 /*
     GuidedMutation adalah mutasi yang memakai aturan permainan untuk memperbaiki cell yang melanggar.
     Sebagian mutasi tetap acak (random reset) agar GA tidak terjebak di local optimum,
@@ -51,9 +53,6 @@ for each cell:
 */
 
 public class GuidedMutation implements MutationOperator {
-
-    //arah tetangga: atas, bawah, kiri, kanan (indeks 0-1 vertikal, 2-3 horizontal)
-    private static final int[][] DIRS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
     private final double RANDOM_RESET_PROBABILITY; //peluang cell di-reset acak
     public GuidedMutation(double randomResetProbability) {
@@ -154,21 +153,6 @@ public class GuidedMutation implements MutationOperator {
         else { 
             clearRandom(grid, row, col, filled, random); //hapus satu tetangga lain yang menempel (jika ada)
         }
-    }
-
-    //bagian yang melengkapi lollipop di arah d, atau EMPTY kalau tidak ada
-    private static int matchingPart(int cell, int direction) {
-        boolean vertical = direction < 2; //arah atas/bawah
-        if (cell == Cell.CIRCLE) { //circle butuh stick yang searah
-            return vertical ? Cell.VERTICAL : Cell.HORIZONTAL;
-        }
-        if (cell == Cell.HORIZONTAL) { //stick horizontal butuh circle di kiri/kanan
-            return vertical ? Cell.EMPTY : Cell.CIRCLE;
-        }
-        if (cell == Cell.VERTICAL) { //stick vertikal butuh circle di atas/bawah
-            return vertical ? Cell.CIRCLE : Cell.EMPTY;
-        }
-        return Cell.EMPTY; //cell kosong tidak punya pasangan
     }
 
     //menghapus satu tetangga acak yang tidak fixed dari daftar arah

@@ -2,7 +2,9 @@ package operator.crossover;
 
 import java.util.Random;
 import chromosome.*;
-import operator.Cell;
+import puzzle.Cell;
+import static puzzle.LollipopRules.DIRS; //arah tetangga: atas, bawah, kiri, kanan
+import static puzzle.LollipopRules.matchingPart; //bagian yang melengkapi lollipop di arah d
 
 /*
 
@@ -37,8 +39,6 @@ crossover(A, B):
 */
 
 public class LollipopCrossover implements CrossoverOperator {
-
-    private static final int[][] DIRS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}; // up, down, left, right
 
     @Override
     public Chromosome[] crossover(Chromosome a, Chromosome b, Random random) {
@@ -79,20 +79,5 @@ public class LollipopCrossover implements CrossoverOperator {
 
     private static void mergeGroups(int[][] group, int groupFrom, int groupTo) {
 
-    }
-
-    //bagian yang melengkapi lollipop di arah d, atau EMPTY kalau tidak ada
-    private static int matchingPart(int cell, int direction) {
-        boolean vertical = direction < 2; //arah atas/bawah
-        if (cell == Cell.CIRCLE) { //circle butuh stick yang searah
-            return vertical ? Cell.VERTICAL : Cell.HORIZONTAL;
-        }
-        if (cell == Cell.HORIZONTAL) { //stick horizontal butuh circle di kiri/kanan
-            return vertical ? Cell.EMPTY : Cell.CIRCLE;
-        }
-        if (cell == Cell.VERTICAL) { //stick vertikal butuh circle di atas/bawah
-            return vertical ? Cell.CIRCLE : Cell.EMPTY;
-        }
-        return Cell.EMPTY; //cell kosong tidak punya pasangan
     }
 }

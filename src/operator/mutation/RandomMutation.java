@@ -1,7 +1,7 @@
 package operator.mutation;
 
 import chromosome.*;
-import operator.Cell;
+import puzzle.Cell;
 import java.util.Random;
 
 /*
