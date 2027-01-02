@@ -68,7 +68,7 @@ public class LollipopRules {
             int colNeighbour = col + DIRS[direction][1]; // kolom tetangga
             int needed = matchingPart(grid[row][col], direction); // bagian yang dibutuhkan di arah ini
 
-            if (!isInside(grid, rowNeighbour, colNeighbour) || needed == Cell.EMPTY) {
+            if (!isInside(grid.length, rowNeighbour, colNeighbour) || needed == Cell.EMPTY) {
                 continue; // di luar papan atau arah ini tidak bisa berisi pasangan
             }
 
@@ -92,7 +92,7 @@ public class LollipopRules {
             int rowNeighbour = row + DIRS[d][0]; // baris tetangga
             int colNeighbour = col + DIRS[d][1]; // kolom tetangga
 
-            if (!isInside(grid, rowNeighbour, colNeighbour) || !Cell.isPart(grid[rowNeighbour][colNeighbour])) {
+            if (!isInside(grid.length, rowNeighbour, colNeighbour) || !Cell.isPart(grid[rowNeighbour][colNeighbour])) {
                 continue; // di luar papan atau kosong, jadi tidak menempel
             }
             if (grid[rowNeighbour][colNeighbour] != matchingPart(grid[row][col], d)) {
@@ -106,12 +106,12 @@ public class LollipopRules {
     private static boolean hasSameTypeNext(int[][] grid, int row, int col, int dr, int dc) {
         int r = row + dr; // mulai dari cell berikutnya
         int c = col + dc;
-        while (isInside(grid, r, c) && grid[r][c] == Cell.PROVEN_EMPTY) {
+        while (isInside(grid.length, r, c) && grid[r][c] == Cell.PROVEN_EMPTY) {
             r += dr; // cell kosong tidak memisahkan, jadi dilewati
             c += dc;
         }
         // berhenti di ? tidak melanggar karena cell itu masih bisa diisi pemisah
-        return isInside(grid, r, c) && grid[r][c] == grid[row][col];
+        return isInside(grid.length, r, c) && grid[r][c] == grid[row][col];
     }
 
     // aturan 1: bagian yang melengkapi lollipop di arah d, atau EMPTY jika tidak ada
@@ -132,7 +132,7 @@ public class LollipopRules {
     }
 
     // true jika posisi berada di dalam papan
-    private static boolean isInside(int[][] grid, int r, int c) {
-        return r >= 0 && r < grid.length && c >= 0 && c < grid.length;
+    public static boolean isInside(int size, int r, int c) {
+        return r >= 0 && r < size && c >= 0 && c < size;
     }
 }
